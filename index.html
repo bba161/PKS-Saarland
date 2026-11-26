@@ -57,7 +57,7 @@
 
   h1, .detail-title { font-weight: 800; letter-spacing: -0.02em; color: var(--ink); }
   h1 { font-size: 2.6rem; color: var(--brand); margin: 0; line-height: 1.1; }
-  #home-title { margin-top: 36px; }
+  #home-title { margin-top: 18px; }
   .sub { color: var(--ink); font-size: 1rem; margin: 16px 0 0; max-width: 62ch; line-height: 1.55; }
 
   h3.section { font-size: 1rem; font-weight: 700; margin: 0 0 2px; }
@@ -147,16 +147,15 @@
 
   /* Balkendiagramm */
   .bars { list-style: none; margin: 0; padding: 0 6px 0 0; position: relative; max-height: 290px; overflow-y: auto; }
-  .scope { display: flex; flex-wrap: wrap; gap: 8px; margin: 0 0 14px; }
-  .scope-btn { min-height: 40px; padding: 8px 12px; border: 1px solid var(--brand); background: var(--panel); color: var(--brand); font: inherit; font-size: 0.875rem; font-weight: 600; cursor: pointer; text-align: left; }
+  .scope { display: flex; flex-wrap: nowrap; gap: 8px; margin: 0 0 14px; }
+  .scope-btn { flex: 1 1 0; min-width: 0; min-height: 40px; padding: 8px 10px; border: 1px solid var(--brand); background: var(--panel); color: var(--brand); font: inherit; font-size: 0.875rem; font-weight: 600; line-height: 1.25; cursor: pointer; text-align: center; overflow-wrap: anywhere; }
   .scope-btn:hover { background: var(--soft); }
   .scope-btn[aria-pressed="true"] { background: var(--brand); color: var(--on-brand); }
   .scope-btn:focus-visible { outline: 2px solid var(--brand); outline-offset: 2px; }
-  .bars .rk { flex-shrink: 0; min-width: 2.2em; text-align: right; color: var(--muted); font-variant-numeric: tabular-nums; }
   .bars .bl { display: flex; align-items: center; justify-content: flex-end; gap: 6px; }
-  .bars li { display: grid; grid-template-columns: 150px 1fr 56px; gap: 10px; align-items: center; height: 29px; box-sizing: border-box; padding: 0; font-size: 0.85rem; }
-  .bars .bl { text-align: right; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-  .bl-btn { all: unset; box-sizing: border-box; display: block; flex: 1; min-width: 0; width: 100%; text-align: right; cursor: pointer; color: inherit; font: inherit; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .bars li { display: grid; grid-template-columns: minmax(0, 40%) minmax(40px, 1fr) 48px; gap: 10px; align-items: center; min-height: 29px; box-sizing: border-box; padding: 2px 0; font-size: 0.85rem; }
+  .bars .bl { text-align: right; color: var(--muted); min-width: 0; }
+  .bl-btn { all: unset; box-sizing: border-box; display: block; flex: 1; min-width: 0; width: 100%; text-align: right; cursor: pointer; color: inherit; font: inherit; line-height: 1.25; white-space: normal; overflow-wrap: anywhere; text-align: right; }
   .bl-btn:hover, .bl-btn:focus-visible { color: var(--brand); text-decoration: underline; }
   .bl-btn:focus-visible { outline: 2px solid var(--brand); outline-offset: 2px; }
   .bars .track { height: 14px; background: var(--soft); }
@@ -191,13 +190,13 @@
     .pie-layout svg { max-width: 180px; }
     .legend { width: 100%; }
     .hz-big { font-size: 2.5rem; }
-    .bars li { grid-template-columns: 92px 1fr 46px; gap: 8px; font-size: 0.8rem; }
+    .bars li { grid-template-columns: minmax(0, 42%) minmax(30px, 1fr) 42px; gap: 8px; font-size: 0.8rem; }
     .bars .track { height: 12px; }
     footer.note { font-size: 0.75rem; }
   }
 
   @container (max-width: 380px) {
-    .bars li { grid-template-columns: 76px 1fr 42px; }
+    .bars li { grid-template-columns: minmax(0, 44%) minmax(30px, 1fr) 38px; gap: 6px; }
   }
 
   @media (prefers-reduced-motion: reduce) {
@@ -508,7 +507,7 @@ function renderRanking(g) {
   sorted.forEach((x, i) => {
     const li = document.createElement("li");
     if (x.name === g.name) li.className = "current";
-    li.innerHTML = `<span class="bl"><span class="rk">${i + 1}.</span><button class="bl-btn" type="button" data-name="${x.name}">${x.name}</button></span>
+    li.innerHTML = `<span class="bl"><button class="bl-btn" type="button" data-name="${x.name}">${x.name}</button></span>
       <span class="track"><span class="fill"></span></span>
       <span class="bv">${fmt(x.hz25wo)}</span>`;
     bars.appendChild(li);
