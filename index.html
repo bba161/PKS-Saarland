@@ -9,12 +9,33 @@
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <style>
   :root {
+    color-scheme: light dark;
     --brand: #004d8b;
     --ink: #111d29;
     --muted: #5a6876;
     --line: #cdd7e1;
     --soft: #eef3f7;
     --focus: #ffb000;
+    --panel: #ffffff;
+    --field: #ffffff;
+    --field-line: #9fb0c0;
+    --on-brand: #ffffff;
+    --bar-base: #9fbfdc;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --brand: #7db9e8;
+      --ink: #e6edf4;
+      --muted: #a4b2c0;
+      --line: #34485c;
+      --soft: #1d2b39;
+      --focus: #ffc94d;
+      --panel: #121b25;
+      --field: #0c141d;
+      --field-line: #56697d;
+      --on-brand: #0b1520;
+      --bar-base: #3d6585;
+    }
   }
   * { box-sizing: border-box; border-radius: 0; }
   html, body { margin: 0; padding: 0; background: transparent; }
@@ -36,7 +57,7 @@
 
   h1, .detail-title { font-weight: 800; letter-spacing: -0.02em; color: var(--ink); }
   h1 { font-size: 2.6rem; color: var(--brand); margin: 0; line-height: 1.1; }
-  .sub { color: var(--muted); font-size: 0.9rem; margin: 6px 0 0; }
+  .sub { color: var(--ink); font-size: 1rem; margin: 10px 0 0; max-width: 62ch; line-height: 1.55; }
 
   h3.section { font-size: 1rem; font-weight: 700; margin: 0 0 2px; }
   .hint { font-size: 0.85rem; color: var(--muted); margin: 0 0 14px; }
@@ -50,7 +71,7 @@
   .list-close:focus-visible, .search input:focus-visible { outline: 2px solid var(--brand); outline-offset: 2px; }
   .search input {
     width: 100%; min-height: 42px; padding: 8px 12px; font-size: 1rem;
-    border: 1px solid #9fb0c0; background: #fff; color: var(--ink);
+    border: 1px solid var(--field-line); background: var(--field); color: var(--ink);
     -webkit-appearance: none; appearance: none;
   }
   .search input:focus { border-color: var(--brand); }
@@ -72,12 +93,12 @@
   .back { background: none; border: 0; padding: 10px 0; min-height: 44px; color: var(--brand); font-weight: 600; font-size: 0.95rem; cursor: pointer; }
   .back:hover { text-decoration: underline; }
   .back-bottom { display: block; margin-top: 20px; padding: 12px 16px; border: 1px solid var(--brand); color: var(--brand); width: 100%; text-align: center; }
-  .back-bottom:hover { background: var(--brand); color: #fff; text-decoration: none; }
+  .back-bottom:hover { background: var(--brand); color: var(--on-brand); text-decoration: none; }
   .detail-title { font-size: 2.1rem; margin: 8px 0 4px; }
   .detail-lk { font-size: 0.95rem; color: var(--muted); margin: 0 0 20px; }
   .detail-title:focus { outline: none; }
 
-  .panel { border: 1px solid var(--line); padding: 20px; min-width: 0; background: #fff; }
+  .panel { border: 1px solid var(--line); padding: 20px; min-width: 0; background: var(--panel); }
   .panel + .panel { margin-top: 16px; }
   .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-top: 16px; }
   .grid-2 > * { min-width: 0; }
@@ -126,9 +147,9 @@
   /* Balkendiagramm */
   .bars { list-style: none; margin: 0; padding: 0 6px 0 0; position: relative; max-height: 290px; overflow-y: auto; }
   .scope { display: flex; flex-wrap: wrap; gap: 8px; margin: 0 0 14px; }
-  .scope-btn { min-height: 40px; padding: 8px 12px; border: 1px solid var(--brand); background: #fff; color: var(--brand); font: inherit; font-size: 0.875rem; font-weight: 600; cursor: pointer; text-align: left; }
+  .scope-btn { min-height: 40px; padding: 8px 12px; border: 1px solid var(--brand); background: var(--panel); color: var(--brand); font: inherit; font-size: 0.875rem; font-weight: 600; cursor: pointer; text-align: left; }
   .scope-btn:hover { background: var(--soft); }
-  .scope-btn[aria-pressed="true"] { background: var(--brand); color: #fff; }
+  .scope-btn[aria-pressed="true"] { background: var(--brand); color: var(--on-brand); }
   .scope-btn:focus-visible { outline: 2px solid var(--brand); outline-offset: 2px; }
   .bars .rk { flex-shrink: 0; min-width: 2.2em; text-align: right; color: var(--muted); font-variant-numeric: tabular-nums; }
   .bars .bl { display: flex; align-items: center; justify-content: flex-end; gap: 6px; }
@@ -138,7 +159,7 @@
   .bl-btn:hover, .bl-btn:focus-visible { color: var(--brand); text-decoration: underline; }
   .bl-btn:focus-visible { outline: 2px solid var(--brand); outline-offset: 2px; }
   .bars .track { height: 14px; background: var(--soft); }
-  .bars .fill { display: block; height: 100%; width: 0; background: #9fbfdc; transition: width .9s cubic-bezier(.2,.8,.2,1); }
+  .bars .fill { display: block; height: 100%; width: 0; background: var(--bar-base); transition: width .9s cubic-bezier(.2,.8,.2,1); }
   .bars li.current .bl { color: var(--ink); font-weight: 600; }
   .bars li.current .fill { background: var(--brand); }
   .bars .bv { text-align: right; color: var(--muted); font-variant-numeric: tabular-nums; }
@@ -189,7 +210,7 @@
   <!-- Übersicht -->
   <section id="home" aria-labelledby="home-title">
     <h1 id="home-title">Wie kriminell ist Ihre Gemeinde?</h1>
-    <p class="sub">Polizeiliche Kriminalstatistik 2025, alle 52 Gemeinden im Saarland</p>
+    <p class="sub">Geben Sie den Namen Ihrer Kommune ein und finden Sie in einem Klick heraus, wie viele Straftaten welcher Art die Polizei in 2025 in Ihrer Gemeinde erfasst hat.</p>
 
     <div class="search">
       <label for="search" class="sr-only">Gemeinde suchen</label>
@@ -330,6 +351,11 @@ const DATA = [
 ];
 
 // Deliktgruppen laut PKS-Deliktarten-Tabelle 2025 (cats-Index: 0 Sexual, 1 Rohheit, 2 Diebstahl o.e.U., 3 Diebstahl u.e.U., 4 Vermögen, 5 sonstige Straftatbestände, 6 Nebengesetze, 7 Leben)
+const PAL_LIGHT = ["#004d8b", "#2c6b9e", "#5f93bf", "#1d2b3a", "#9fbcd6", "#cbdbe9", "#6b7785"];
+const PAL_DARK  = ["#7db9e8", "#4d8fc9", "#2f6b9c", "#e6edf4", "#8fa6bb", "#4a5d70", "#c3ccd6"];
+const DARK_MQ = window.matchMedia ? window.matchMedia("(prefers-color-scheme: dark)") : null;
+function groupColor(i) { return (DARK_MQ && DARK_MQ.matches ? PAL_DARK : PAL_LIGHT)[i]; }
+function sliceStroke() { return DARK_MQ && DARK_MQ.matches ? "#121b25" : "#ffffff"; }
 const GROUPS = [
   { label: "Diebstahl",                             color: "#004d8b", fn: c => c[2] + c[3] },
   { label: "Rohheits- und Freiheitsdelikte",        color: "#2c6b9e", fn: c => c[1] },
@@ -521,12 +547,12 @@ function buildPie(g, t) {
     const label = `${gr.label}: ${fmt(v)} Fälle (${fmtPct(pct)})`;
     const drawSpan = span * t;
     if (pct >= 0.9999) {
-      html += `<circle class="slice" data-i="${i}" tabindex="0" role="button" aria-label="${label}" cx="${cx}" cy="${cy}" r="${r}" fill="${gr.color}" stroke="#fff" stroke-width="1"><title>${label}</title></circle>`;
+      html += `<circle class="slice" data-i="${i}" tabindex="0" role="button" aria-label="${label}" cx="${cx}" cy="${cy}" r="${r}" fill="${groupColor(i)}" stroke="${sliceStroke()}" stroke-width="1"><title>${label}</title></circle>`;
     } else if (drawSpan > 0.0005) {
       const x1 = cx + r * Math.cos(a), y1 = cy + r * Math.sin(a);
       const x2 = cx + r * Math.cos(a + drawSpan), y2 = cy + r * Math.sin(a + drawSpan);
       const large = drawSpan > Math.PI ? 1 : 0;
-      html += `<path class="slice" data-i="${i}" tabindex="0" role="button" aria-label="${label}" d="M${cx},${cy} L${x1.toFixed(2)},${y1.toFixed(2)} A${r},${r} 0 ${large} 1 ${x2.toFixed(2)},${y2.toFixed(2)} Z" fill="${gr.color}" stroke="#fff" stroke-width="1"><title>${label}</title></path>`;
+      html += `<path class="slice" data-i="${i}" tabindex="0" role="button" aria-label="${label}" d="M${cx},${cy} L${x1.toFixed(2)},${y1.toFixed(2)} A${r},${r} 0 ${large} 1 ${x2.toFixed(2)},${y2.toFixed(2)} Z" fill="${groupColor(i)}" stroke="${sliceStroke()}" stroke-width="1"><title>${label}</title></path>`;
     }
     a += span;
   });
@@ -589,7 +615,7 @@ function renderPieLegend(g) {
     const v = vals[i];
     const li = document.createElement("li");
     li.innerHTML = `<button class="leg-btn" type="button" data-i="${i}" aria-pressed="false">
-      <span class="swatch" style="background:${gr.color}" aria-hidden="true"></span>
+      <span class="swatch" style="background:${groupColor(i)}" aria-hidden="true"></span>
       <span class="leg-label">${gr.label}</span>
       <span><span class="val">${fmt(v)}</span><span class="pct">${fmtPct(v / total, 0)}</span></span></button>`;
     legend.appendChild(li);
