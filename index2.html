@@ -1,0 +1,657 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Wie kriminell ist Ihre Gemeinde?</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --brand: #004d8b;
+    --ink: #111d29;
+    --muted: #5a6876;
+    --line: #cdd7e1;
+    --soft: #eef3f7;
+    --focus: #ffb000;
+  }
+  * { box-sizing: border-box; border-radius: 0; }
+  html, body { margin: 0; padding: 0; background: transparent; }
+  body {
+    font-family: "Inter", system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
+    font-weight: 400;
+    color: var(--ink);
+    line-height: 1.5;
+    -webkit-font-smoothing: antialiased;
+    -webkit-text-size-adjust: 100%;
+    overflow-wrap: break-word;
+  }
+  button, input { font-family: inherit; }
+  :focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; }
+
+  /* Der Inhaltsbereich ist ein Container: Layout richtet sich nach der verfügbaren Breite, nicht nach dem Bildschirm (wichtig für iframes) */
+  .wrap { max-width: 1040px; margin: 0 auto; padding: 0 24px; container-type: inline-size; }
+  main { padding: 28px 0 40px; }
+
+  h1, .detail-title { font-weight: 800; letter-spacing: -0.02em; color: var(--ink); }
+  h1 { font-size: 2.6rem; color: var(--brand); margin: 0; line-height: 1.1; }
+  .sub { color: var(--muted); font-size: 0.9rem; margin: 6px 0 0; }
+
+  h3.section { font-size: 1rem; font-weight: 700; margin: 0 0 2px; }
+  .hint { font-size: 0.85rem; color: var(--muted); margin: 0 0 14px; }
+
+  /* Übersicht */
+  .search { margin: 24px 0 0; }
+  .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+  .list-head { display: flex; justify-content: flex-end; margin-top: 10px; }
+  .list-close { background: none; border: 0; padding: 8px 0; min-height: 40px; color: var(--brand); font: inherit; font-size: 0.875rem; font-weight: 600; cursor: pointer; }
+  .list-close:hover { text-decoration: underline; }
+  .list-close:focus-visible, .search input:focus-visible { outline: 2px solid var(--brand); outline-offset: 2px; }
+  .search input {
+    width: 100%; min-height: 42px; padding: 8px 12px; font-size: 1rem;
+    border: 1px solid #9fb0c0; background: #fff; color: var(--ink);
+    -webkit-appearance: none; appearance: none;
+  }
+  .search input:focus { border-color: var(--brand); }
+  .gem-list { list-style: none; margin: 20px 0 0; padding: 0; border-top: 1px solid var(--line); }
+  .gem-list li { border-bottom: 1px solid var(--line); }
+  .gem-btn {
+    width: 100%; min-height: 56px; display: flex; justify-content: space-between; align-items: center; gap: 12px;
+    background: none; border: 0; padding: 10px 2px; cursor: pointer; color: var(--ink); text-align: left;
+  }
+  .gem-btn:hover .gem-name { color: var(--brand); text-decoration: underline; }
+  .gem-btn:active { background: var(--soft); }
+  .gem-main { display: flex; flex-direction: column; min-width: 0; }
+  .gem-name { font-size: 1rem; font-weight: 600; }
+  .gem-lk { font-size: 0.8rem; color: var(--muted); }
+  .gem-meta { font-size: 0.875rem; color: var(--muted); font-variant-numeric: tabular-nums; white-space: nowrap; }
+  .empty { color: var(--muted); font-size: 0.95rem; margin-top: 16px; }
+
+  /* Gemeindeansicht */
+  .back { background: none; border: 0; padding: 10px 0; min-height: 44px; color: var(--brand); font-weight: 600; font-size: 0.95rem; cursor: pointer; }
+  .back:hover { text-decoration: underline; }
+  .back-bottom { display: block; margin-top: 20px; padding: 12px 16px; border: 1px solid var(--brand); color: var(--brand); width: 100%; text-align: center; }
+  .back-bottom:hover { background: var(--brand); color: #fff; text-decoration: none; }
+  .detail-title { font-size: 2.1rem; margin: 8px 0 4px; }
+  .detail-lk { font-size: 0.95rem; color: var(--muted); margin: 0 0 20px; }
+  .detail-title:focus { outline: none; }
+
+  .panel { border: 1px solid var(--line); padding: 20px; min-width: 0; background: #fff; }
+  .panel + .panel { margin-top: 16px; }
+  .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-top: 16px; }
+  .grid-2 > * { min-width: 0; }
+  .grid-2 .panel { margin: 0; }
+
+  .cases { display: flex; align-items: baseline; flex-wrap: wrap; gap: 6px 28px; }
+  .cases .big { font-size: 3rem; font-weight: 700; color: var(--brand); letter-spacing: -0.03em; line-height: 1; font-variant-numeric: tabular-nums; }
+  .cases .lbl { font-size: 0.95rem; font-weight: 600; color: var(--ink); margin-top: 4px; }
+  .cases .cmp { font-size: 1.25rem; font-weight: 600; font-variant-numeric: tabular-nums; }
+  .cases .cmp small { display: block; font-size: 0.8rem; font-weight: 400; color: var(--muted); }
+
+  /* Kreisdiagramm */
+  .pie-layout { display: grid; grid-template-columns: minmax(0, 180px) minmax(0, 1fr); gap: 20px; align-items: center; }
+  .pie-layout > * { min-width: 0; }
+  .pie-layout svg { width: 100%; height: auto; max-width: 180px; overflow: visible; display: block; }
+  .slice { cursor: pointer; transition: transform .35s cubic-bezier(.2,.8,.2,1), opacity .3s ease; }
+  .slice:focus { outline: none; }
+  .slice:focus-visible { stroke: var(--focus); stroke-width: 3; }
+  .legend { list-style: none; margin: 0; padding: 0; font-size: 0.875rem; }
+  .legend li { border-bottom: 1px solid var(--soft); }
+  .legend li:last-child { border-bottom: 0; }
+  .leg-btn {
+    width: 100%; display: grid; grid-template-columns: 12px minmax(0, 1fr) auto; gap: 8px; align-items: start;
+    background: none; border: 0; padding: 7px 4px; margin: 0 -4px; cursor: pointer; text-align: left; color: var(--ink);
+    transition: background .2s ease; line-height: 1.35;
+  }
+  .leg-btn:hover { background: var(--soft); }
+  .leg-btn[aria-pressed="true"] { background: var(--soft); }
+  .swatch { width: 12px; height: 12px; display: inline-block; margin-top: 3px; }
+  .leg-label { overflow-wrap: anywhere; }
+  .leg-btn .val { font-weight: 600; font-variant-numeric: tabular-nums; white-space: nowrap; }
+  .leg-btn .pct { color: var(--muted); margin-left: 6px; font-variant-numeric: tabular-nums; white-space: nowrap; }
+  .readout { font-size: 0.85rem; color: var(--muted); margin: 14px 0 0; min-height: 2.6em; }
+  .readout strong { color: var(--ink); font-weight: 600; }
+  .fn { font-size: 0.78rem; color: var(--muted); margin: 12px 0 0; line-height: 1.5; }
+
+  /* Häufigkeitszahl */
+  .hz-big { font-size: 3rem; font-weight: 700; color: var(--brand); letter-spacing: -0.03em; line-height: 1; font-variant-numeric: tabular-nums; }
+  .hz-unit { font-size: 0.85rem; color: var(--muted); margin-top: 6px; }
+  .hz-facts { margin: 18px 0 0; border-top: 1px solid var(--line); }
+  .hz-facts div { display: flex; justify-content: space-between; gap: 12px; padding: 9px 0; border-bottom: 1px solid var(--soft); font-size: 0.9rem; }
+  .hz-facts div:last-child { border-bottom: 0; }
+  .hz-facts dt { color: var(--muted); }
+  .hz-facts dd { margin: 0; font-weight: 600; font-variant-numeric: tabular-nums; text-align: right; }
+
+  /* Balkendiagramm */
+  .bars { list-style: none; margin: 0; padding: 0 6px 0 0; position: relative; max-height: 290px; overflow-y: auto; }
+  .scope { display: flex; flex-wrap: wrap; gap: 8px; margin: 0 0 14px; }
+  .scope-btn { min-height: 40px; padding: 8px 12px; border: 1px solid var(--brand); background: #fff; color: var(--brand); font: inherit; font-size: 0.875rem; font-weight: 600; cursor: pointer; text-align: left; }
+  .scope-btn:hover { background: var(--soft); }
+  .scope-btn[aria-pressed="true"] { background: var(--brand); color: #fff; }
+  .scope-btn:focus-visible { outline: 2px solid var(--brand); outline-offset: 2px; }
+  .bars .rk { flex-shrink: 0; min-width: 2.2em; text-align: right; color: var(--muted); font-variant-numeric: tabular-nums; }
+  .bars .bl { display: flex; align-items: center; justify-content: flex-end; gap: 6px; }
+  .bars li { display: grid; grid-template-columns: 150px 1fr 56px; gap: 10px; align-items: center; height: 29px; box-sizing: border-box; padding: 0; font-size: 0.85rem; }
+  .bars .bl { text-align: right; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .bl-btn { all: unset; box-sizing: border-box; display: block; flex: 1; min-width: 0; width: 100%; text-align: right; cursor: pointer; color: inherit; font: inherit; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .bl-btn:hover, .bl-btn:focus-visible { color: var(--brand); text-decoration: underline; }
+  .bl-btn:focus-visible { outline: 2px solid var(--brand); outline-offset: 2px; }
+  .bars .track { height: 14px; background: var(--soft); }
+  .bars .fill { display: block; height: 100%; width: 0; background: #9fbfdc; transition: width .9s cubic-bezier(.2,.8,.2,1); }
+  .bars li.current .bl { color: var(--ink); font-weight: 600; }
+  .bars li.current .fill { background: var(--brand); }
+  .bars .bv { text-align: right; color: var(--muted); font-variant-numeric: tabular-nums; }
+  .bars li.current .bv { color: var(--brand); font-weight: 600; }
+  .bars li:hover .fill { background: var(--brand); }
+
+  .rank { font-size: 0.95rem; margin: 0 0 14px; }
+  .rank strong { color: var(--brand); }
+
+  footer.note { font-size: 0.78rem; color: var(--muted); margin-top: 18px; line-height: 1.6; }
+
+  /* Schmale Container: Diagramme untereinander */
+  @container (max-width: 760px) {
+    .grid-2 { grid-template-columns: 1fr; }
+  }
+
+  /* Smartphone */
+  @container (max-width: 640px) {
+    .wrap { padding: 0 16px; }
+    main { padding: 22px 0 32px; }
+    h1 { font-size: 2.1rem; }
+    .detail-title { font-size: 1.6rem; margin: 6px 0 16px; }
+    .search input { max-width: none; }
+    .gem-name { font-size: 0.95rem; }
+    .panel { padding: 16px; }
+    .cases .big { font-size: 2.5rem; }
+    .pie-layout { grid-template-columns: 1fr; justify-items: center; gap: 14px; }
+    .pie-layout svg { max-width: 180px; }
+    .legend { width: 100%; }
+    .hz-big { font-size: 2.5rem; }
+    .bars li { grid-template-columns: 92px 1fr 46px; gap: 8px; font-size: 0.8rem; }
+    .bars .track { height: 12px; }
+    footer.note { font-size: 0.75rem; }
+  }
+
+  @container (max-width: 380px) {
+    .bars li { grid-template-columns: 76px 1fr 42px; }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after { transition: none !important; animation: none !important; }
+  }
+</style>
+</head>
+<body>
+
+<main class="wrap" id="app">
+  <!-- Übersicht -->
+  <section id="home" aria-labelledby="home-title">
+    <h1 id="home-title">Wie kriminell ist Ihre Gemeinde?</h1>
+    <p class="sub">Polizeiliche Kriminalstatistik 2025, alle 52 Gemeinden im Saarland</p>
+
+    <div class="search">
+      <label for="search" class="sr-only">Gemeinde suchen</label>
+      <input id="search" type="search" placeholder="Gemeinde suchen, z. B. Lebach" autocomplete="off" enterkeyhint="search" aria-controls="list-wrap" aria-expanded="false">
+    </div>
+
+    <div id="list-wrap" hidden>
+      <div class="list-head">
+        <button class="list-close" id="list-close" type="button">Liste schließen</button>
+      </div>
+      <ul id="gem-list" class="gem-list"></ul>
+      <p id="no-results" class="empty" hidden>Keine Gemeinde mit diesem Namen gefunden.</p>
+    </div>
+  </section>
+
+  <!-- Gemeindeansicht -->
+  <section id="detail" hidden aria-labelledby="detail-title">
+    <button class="back" id="back" type="button">&larr; Alle Gemeinden</button>
+    <h2 class="detail-title" id="detail-title" tabindex="-1"></h2>
+    <p class="detail-lk" id="detail-lk"></p>
+
+    <div class="panel">
+      <div class="cases">
+        <div>
+          <div class="big" id="k-cases">0</div>
+          <div class="lbl">Straftaten 2025</div>
+        </div>
+        <div class="cmp">
+          <span id="k-prev"></span>
+          <small>Straftaten 2024</small>
+        </div>
+        <div class="cmp">
+          <span id="k-delta"></span>
+          <small>Veränderung zum Vorjahr</small>
+        </div>
+      </div>
+    </div>
+
+    <div class="grid-2">
+      <div class="panel">
+        <h3 class="section">Aufteilung nach Deliktbereich</h3>
+        <p class="hint">Straftaten 2025. Segment oder Eintrag anklicken für Details.</p>
+        <div class="pie-layout">
+          <svg id="pie" viewBox="0 0 200 200" role="group" aria-label="Kreisdiagramm der Straftaten nach Deliktbereich"></svg>
+          <ul class="legend" id="legend"></ul>
+        </div>
+        <p class="readout" id="readout" aria-live="polite"></p>
+        <p class="fn" id="fn" hidden></p>
+      </div>
+
+      <div class="panel">
+        <h3 class="section">Häufigkeitszahl 2025</h3>
+        <p class="hint">Straftaten je 100.000 Einwohner</p>
+        <div class="hz-big" id="hz-value">0</div>
+        <div class="hz-unit">Fälle pro 100.000 Einwohner</div>
+        <dl class="hz-facts">
+          <div><dt>Ohne ausländerrechtl. Verstöße</dt><dd id="hz-wo"></dd></div>
+          <div><dt>Häufigkeitszahl 2024</dt><dd id="hz-prev"></dd></div>
+          <div><dt>Veränderung</dt><dd id="hz-delta"></dd></div>
+        </dl>
+      </div>
+    </div>
+
+    <div class="panel">
+      <h3 class="section">Einordnung im Saarland</h3>
+      <div class="scope" role="group" aria-label="Vergleichsgebiet">
+        <button class="scope-btn" type="button" data-scope="saarland" aria-pressed="true">Saarland</button>
+        <button class="scope-btn" type="button" data-scope="lk" id="scope-lk" aria-pressed="false">Landkreis</button>
+      </div>
+      <p class="rank" id="rank"></p>
+      <p class="hint">Häufigkeitszahl 2025 ohne ausländerrechtliche Verstöße, absteigend sortiert.</p>
+      <ul class="bars" id="bars" aria-label="Balkendiagramm der Häufigkeitszahlen ohne ausländerrechtliche Verstöße"></ul>
+    </div>
+
+    <footer class="note">
+      Quelle: Polizei Saarland
+    </footer>
+    <button class="back back-bottom" id="back-bottom" type="button">&larr; Zurück zur Übersicht</button>
+  </section>
+</main>
+
+<script>
+// ---------- Daten (alle 52 Gemeinden des Saarlandes, PKS 2024/2025) ----------
+// cats (Rohdaten 2025): [sexuell, Rohheit, Diebstahl o.e.U., Diebstahl u.e.U., Vermögen, sonstige, Nebengesetze, Leben]
+const DATA = [
+  { name: "Beckingen", lk: "Landkreis Merzig-Wadern", c24: 503, c25: 490, hz25: 3173, hz25wo: 3167, hz24: 3240, cats: [11,118,86,36,74,140,25,0] },
+  { name: "Bexbach", lk: "Saarpfalz-Kreis", c24: 643, c25: 703, hz25: 3951, hz25wo: 3934, hz24: 3595, cats: [22,158,107,86,113,171,46,0] },
+  { name: "Blieskastel", lk: "Saarpfalz-Kreis", c24: 694, c25: 672, hz25: 3327, hz25wo: 3317, hz24: 3435, cats: [25,180,106,65,82,183,31,0] },
+  { name: "Bous", lk: "Landkreis Saarlouis", c24: 413, c25: 406, hz25: 5646, hz25wo: 5604, hz24: 5741, cats: [16,66,120,44,70,78,12,0] },
+  { name: "Dillingen", lk: "Landkreis Saarlouis", c24: 1465, c25: 1593, hz25: 7399, hz25wo: 7381, hz24: 6797, cats: [26,374,391,168,171,402,60,1] },
+  { name: "Ensdorf", lk: "Landkreis Saarlouis", c24: 270, c25: 279, hz25: 4027, hz25wo: 4013, hz24: 3916, cats: [3,52,64,47,33,71,9,0] },
+  { name: "Eppelborn", lk: "Landkreis Neunkirchen", c24: 370, c25: 408, hz25: 2449, hz25wo: 2449, hz24: 2221, cats: [15,95,64,27,74,117,16,0] },
+  { name: "Freisen", lk: "Landkreis St. Wendel", c24: 303, c25: 226, hz25: 2785, hz25wo: 2773, hz24: 3770, cats: [11,59,59,20,16,54,7,0] },
+  { name: "Friedrichsthal", lk: "Regionalverband Saarbrücken", c24: 452, c25: 486, hz25: 4774, hz25wo: 4764, hz24: 4443, cats: [18,126,59,41,72,140,30,0] },
+  { name: "Gersheim", lk: "Saarpfalz-Kreis", c24: 161, c25: 192, hz25: 3081, hz25wo: 3033, hz24: 2577, cats: [9,60,28,11,20,54,9,1] },
+  { name: "Großrosseln", lk: "Regionalverband Saarbrücken", c24: 417, c25: 555, hz25: 7084, hz25wo: 5986, hz24: 5280, cats: [7,83,116,41,79,122,107,0] },
+  { name: "Heusweiler", lk: "Regionalverband Saarbrücken", c24: 577, c25: 620, hz25: 3365, hz25wo: 3359, hz24: 3120, cats: [7,127,115,53,137,159,21,1] },
+  { name: "Homburg", lk: "Saarpfalz-Kreis", c24: 2640, c25: 2695, hz25: 6212, hz25wo: 6166, hz24: 6089, cats: [51,576,589,290,439,605,144,1] },
+  { name: "Illingen", lk: "Landkreis Neunkirchen", c24: 507, c25: 518, hz25: 3251, hz25wo: 3238, hz24: 3181, cats: [28,111,105,42,76,130,26,0] },
+  { name: "Kirkel", lk: "Saarpfalz-Kreis", c24: 358, c25: 327, hz25: 3209, hz25wo: 3189, hz24: 3511, cats: [6,61,46,48,53,103,10,0] },
+  { name: "Kleinblittersdorf", lk: "Regionalverband Saarbrücken", c24: 961, c25: 737, hz25: 6789, hz25wo: 5039, hz24: 8804, cats: [15,104,101,51,138,114,214,0] },
+  { name: "Lebach", lk: "Landkreis Saarlouis", c24: 2543, c25: 2084, hz25: 10705, hz25wo: 7027, hz24: 12816, cats: [41,244,364,78,187,371,799,0] },
+  { name: "Losheim am See", lk: "Landkreis Merzig-Wadern", c24: 624, c25: 596, hz25: 3604, hz25wo: 3598, hz24: 3758, cats: [24,128,142,43,89,145,25,0] },
+  { name: "Mandelbachtal", lk: "Saarpfalz-Kreis", c24: 212, c25: 223, hz25: 2056, hz25wo: 2038, hz24: 1934, cats: [7,53,35,19,27,72,10,0] },
+  { name: "Marpingen", lk: "Landkreis St. Wendel", c24: 310, c25: 264, hz25: 2564, hz25wo: 2564, hz24: 3005, cats: [3,78,51,38,25,49,20,0] },
+  { name: "Merchweiler", lk: "Landkreis Neunkirchen", c24: 410, c25: 415, hz25: 4109, hz25wo: 4099, hz24: 4028, cats: [9,89,58,29,95,120,15,0] },
+  { name: "Merzig", lk: "Landkreis Merzig-Wadern", c24: 1718, c25: 1852, hz25: 5843, hz25wo: 5808, hz24: 5401, cats: [53,438,341,183,229,522,86,0] },
+  { name: "Mettlach", lk: "Landkreis Merzig-Wadern", c24: 448, c25: 435, hz25: 3447, hz25wo: 3264, hz24: 3547, cats: [10,94,70,59,60,108,32,2] },
+  { name: "Nalbach", lk: "Landkreis Saarlouis", c24: 258, c25: 241, hz25: 2605, hz25wo: 2605, hz24: 2778, cats: [11,55,50,25,26,61,12,1] },
+  { name: "Namborn", lk: "Landkreis St. Wendel", c24: 189, c25: 224, hz25: 3157, hz25wo: 2861, hz24: 2656, cats: [5,49,37,17,29,56,31,0] },
+  { name: "Neunkirchen", lk: "Landkreis Neunkirchen", c24: 4773, c25: 4567, hz25: 9646, hz25wo: 9592, hz24: 10039, cats: [89,1071,1092,298,620,1005,387,5] },
+  { name: "Nohfelden", lk: "Landkreis St. Wendel", c24: 455, c25: 382, hz25: 3840, hz25wo: 3840, hz24: 4513, cats: [9,81,58,56,57,104,17,0] },
+  { name: "Nonnweiler", lk: "Landkreis St. Wendel", c24: 260, c25: 269, hz25: 3171, hz25wo: 3147, hz24: 3066, cats: [5,66,65,23,28,74,7,1] },
+  { name: "Oberthal", lk: "Landkreis St. Wendel", c24: 144, c25: 142, hz25: 2338, hz25wo: 2322, hz24: 2366, cats: [3,29,22,22,12,45,9,0] },
+  { name: "Ottweiler", lk: "Landkreis Neunkirchen", c24: 594, c25: 595, hz25: 4174, hz25wo: 4160, hz24: 4120, cats: [13,132,86,73,103,151,37,0] },
+  { name: "Perl", lk: "Landkreis Merzig-Wadern", c24: 581, c25: 910, hz25: 9576, hz25wo: 4651, hz24: 6085, cats: [10,91,88,42,66,103,510,0] },
+  { name: "Püttlingen", lk: "Regionalverband Saarbrücken", c24: 539, c25: 644, hz25: 3507, hz25wo: 3502, hz24: 2920, cats: [25,149,117,49,88,182,32,2] },
+  { name: "Quierschied", lk: "Regionalverband Saarbrücken", c24: 489, c25: 461, hz25: 3575, hz25wo: 3567, hz24: 3755, cats: [19,143,62,37,63,116,21,0] },
+  { name: "Rehlingen-Siersburg", lk: "Landkreis Saarlouis", c24: 524, c25: 524, hz25: 3509, hz25wo: 3482, hz24: 3492, cats: [27,123,91,74,67,114,28,0] },
+  { name: "Riegelsberg", lk: "Regionalverband Saarbrücken", c24: 447, c25: 513, hz25: 3588, hz25wo: 3588, hz24: 3117, cats: [16,108,103,58,77,135,16,0] },
+  { name: "Saarbrücken", lk: "Regionalverband Saarbrücken", c24: 21839, c25: 22453, hz25: 12271, hz25wo: 10855, hz24: 12001, cats: [364,3866,5326,2221,2629,4443,3589,15] },
+  { name: "Saarlouis", lk: "Landkreis Saarlouis", c24: 3922, c25: 3460, hz25: 9186, hz25wo: 9170, hz24: 10348, cats: [69,655,937,356,455,851,135,2] },
+  { name: "Saarwellingen", lk: "Landkreis Saarlouis", c24: 430, c25: 516, hz25: 3790, hz25wo: 3775, hz24: 3125, cats: [11,122,97,50,80,136,20,0] },
+  { name: "Schiffweiler", lk: "Landkreis Neunkirchen", c24: 678, c25: 696, hz25: 4404, hz25wo: 4391, hz24: 4280, cats: [22,138,137,49,120,198,32,0] },
+  { name: "Schmelz", lk: "Landkreis Saarlouis", c24: 598, c25: 769, hz25: 4529, hz25wo: 4523, hz24: 3519, cats: [15,159,118,27,88,151,208,3] },
+  { name: "Schwalbach", lk: "Landkreis Saarlouis", c24: 555, c25: 563, hz25: 3109, hz25wo: 3098, hz24: 3075, cats: [34,138,94,43,78,145,31,0] },
+  { name: "Spiesen-Elversberg", lk: "Landkreis Neunkirchen", c24: 419, c25: 504, hz25: 3853, hz25wo: 3838, hz24: 3201, cats: [15,98,78,38,80,181,14,0] },
+  { name: "St. Ingbert", lk: "Saarpfalz-Kreis", c24: 1732, c25: 1911, hz25: 5390, hz25wo: 5342, hz24: 4862, cats: [57,399,433,153,275,502,92,0] },
+  { name: "St. Wendel", lk: "Landkreis St. Wendel", c24: 1542, c25: 1598, hz25: 6281, hz25wo: 6269, hz24: 6048, cats: [31,333,424,140,231,367,65,7] },
+  { name: "Sulzbach", lk: "Regionalverband Saarbrücken", c24: 901, c25: 915, hz25: 5587, hz25wo: 5587, hz24: 5488, cats: [20,234,175,68,125,257,34,2] },
+  { name: "Tholey", lk: "Landkreis St. Wendel", c24: 354, c25: 359, hz25: 2905, hz25wo: 2897, hz24: 2846, cats: [11,67,78,44,46,96,17,0] },
+  { name: "Völklingen", lk: "Regionalverband Saarbrücken", c24: 2607, c25: 2896, hz25: 7072, hz25wo: 7003, hz24: 6403, cats: [62,634,693,239,433,682,152,1] },
+  { name: "Wadern", lk: "Landkreis Merzig-Wadern", c24: 830, c25: 720, hz25: 4376, hz25wo: 4352, hz24: 4998, cats: [28,184,141,54,110,164,39,0] },
+  { name: "Wadgassen", lk: "Landkreis Saarlouis", c24: 505, c25: 502, hz25: 2785, hz25wo: 2768, hz24: 2801, cats: [23,137,72,62,47,133,27,1] },
+  { name: "Wallerfangen", lk: "Landkreis Saarlouis", c24: 420, c25: 401, hz25: 4301, hz25wo: 4269, hz24: 4438, cats: [20,80,77,38,73,94,18,1] },
+  { name: "Weiskirchen", lk: "Landkreis Merzig-Wadern", c24: 277, c25: 291, hz25: 4458, hz25wo: 4458, hz24: 4190, cats: [8,56,50,26,47,68,34,2] },
+  { name: "Überherrn", lk: "Landkreis Saarlouis", c24: 605, c25: 448, hz25: 3700, hz25wo: 3237, hz24: 4991, cats: [11,91,91,52,38,82,83,0] }
+];
+
+// Deliktgruppen laut PKS-Deliktarten-Tabelle 2025 (cats-Index: 0 Sexual, 1 Rohheit, 2 Diebstahl o.e.U., 3 Diebstahl u.e.U., 4 Vermögen, 5 sonstige Straftatbestände, 6 Nebengesetze, 7 Leben)
+const GROUPS = [
+  { label: "Diebstahl",                             color: "#004d8b", fn: c => c[2] + c[3] },
+  { label: "Rohheits- und Freiheitsdelikte",        color: "#2c6b9e", fn: c => c[1] },
+  { label: "Vermögens- und Fälschungsdelikte",      color: "#5f93bf", fn: c => c[4] },
+  { label: "Sexualstraftaten",                      color: "#1d2b3a", fn: c => c[0] },
+  { label: "Sonstige Straftatbestände¹",            color: "#9fbcd6", fn: c => c[5], note: "¹ Sonstige Straftatbestände, z. B. Sachbeschädigung, Beleidigung." },
+  { label: "Strafrechtliche Nebengesetze²",         color: "#cbdbe9", fn: c => c[6], note: "² Strafrechtliche Nebengesetze, u. a. Betäubungsmitteldelikte, Umweltdelikte, ausländerrechtliche Verstöße." },
+  { label: "Straftaten gegen das Leben³",           color: "#6b7785", fn: c => c[7], note: "³ Straftaten gegen das Leben, z. B. Mord, Totschlag, fahrlässige Tötung." }
+];
+const TOTAL25 = DATA.reduce((s, g) => s + g.c25, 0);
+const REDUCED = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+// Rangbezeichnung: Top 6 "…höchste", letzte 6 "…niedrigste", dazwischen Mittelfeld; where = Gebietsangabe
+function rankPhrase(rank, n, where) {
+  const HOCH = ["", "höchste", "zweithöchste", "dritthöchste", "vierthöchste", "fünfthöchste", "sechsthöchste"];
+  const NIEDRIG = ["", "niedrigste", "zweitniedrigste", "drittniedrigste", "viertniedrigste", "fünftniedrigste", "sechstniedrigste"];
+  if (rank <= 6) return `die <strong>${HOCH[rank]}</strong> Kriminalität ${where} auf.`;
+  if (rank > n - 6) return `die <strong>${NIEDRIG[n + 1 - rank]}</strong> Kriminalität ${where} auf.`;
+  return `liegt im Mittelfeld auf <strong>Platz ${rank} von ${n}</strong> ${where}.`;
+}
+
+// ---------- Hilfsfunktionen ----------
+const nf = new Intl.NumberFormat("de-DE");
+const fmt = n => nf.format(n);
+const fmtPct = (x, d = 1) => new Intl.NumberFormat("de-DE", { minimumFractionDigits: d, maximumFractionDigits: d }).format(x * 100) + " %";
+const fmtSigned = x => (x > 0 ? "+" : x < 0 ? "\u2212" : "±") + new Intl.NumberFormat("de-DE", { minimumFractionDigits: 1, maximumFractionDigits: 1 }).format(Math.abs(x) * 100) + " %";
+const el = id => document.getElementById(id);
+const easeOut = p => 1 - Math.pow(1 - p, 3);
+
+// Zählt eine Zahl animiert hoch
+function countUp(node, to) {
+  if (REDUCED) { node.textContent = fmt(to); return; }
+  const start = performance.now(), dur = 900;
+  (function step(now) {
+    const p = Math.min(1, (now - start) / dur);
+    node.textContent = fmt(Math.round(to * easeOut(p)));
+    if (p < 1) requestAnimationFrame(step);
+  })(start);
+}
+
+// ---------- Übersicht ----------
+const listEl = el("gem-list");
+const searchEl = el("search");
+const noRes = el("no-results");
+
+function renderList(filter = "") {
+  const q = filter.trim().toLowerCase();
+  const items = DATA.filter(g => g.name.toLowerCase().includes(q));
+  listEl.innerHTML = "";
+  items.forEach(g => {
+    const li = document.createElement("li");
+    const btn = document.createElement("button");
+    btn.type = "button";
+    btn.className = "gem-btn";
+    btn.setAttribute("aria-label", `${g.name}, ${g.lk}, ${fmt(g.c25)} Straftaten 2025`);
+    btn.innerHTML = `<span class="gem-main"><span class="gem-name">${g.name}</span><span class="gem-lk">${g.lk}</span></span><span class="gem-meta">${fmt(g.c25)} Straftaten</span>`;
+    btn.addEventListener("click", () => showDetail(g.name));
+    li.appendChild(btn);
+    listEl.appendChild(li);
+  });
+  noRes.hidden = items.length > 0;
+  postHeight();
+}
+const listWrap = el("list-wrap");
+let suppressOpen = false;   // verhindert Öffnen beim Zurücksetzen des Fokus
+function openList() {
+  if (!searchEl.value.trim()) return;   // Liste erst nach Eingabe eines Buchstabens
+  if (!listWrap.hidden) return;
+  listWrap.hidden = false;
+  searchEl.setAttribute("aria-expanded", "true");
+  renderList(searchEl.value);
+}
+function closeList() {
+  listWrap.hidden = true;
+  searchEl.setAttribute("aria-expanded", "false");
+  postHeight();
+}
+searchEl.addEventListener("focus", () => { if (!suppressOpen) openList(); });
+searchEl.addEventListener("click", () => { if (!suppressOpen) openList(); });
+el("list-close").addEventListener("click", closeList);
+searchEl.addEventListener("input", e => {
+  if (!e.target.value.trim()) { closeList(); return; }
+  openList();
+  renderList(e.target.value);
+});
+searchEl.addEventListener("keydown", e => {
+  if (e.key === "Escape") { closeList(); searchEl.blur(); return; }
+  if (e.key === "Enter") {
+    const first = DATA.find(g => g.name.toLowerCase().includes(searchEl.value.trim().toLowerCase()));
+    if (first) showDetail(first.name);
+  }
+});
+
+// ---------- Gemeindeansicht ----------
+let current = null;
+let scope = "saarland";  // "saarland" oder "lk" (eigener Landkreis)
+let pieSel = null;      // ausgewähltes Segment (Index in GROUPS) oder null
+let pieGeom = [];       // Mittelwinkel je Segment für das Herausziehen
+
+function showDetail(name) {
+  const g = DATA.find(x => x.name === name);
+  if (!g) return;
+  current = g;
+  pieSel = null;
+  el("home").hidden = true;
+  el("detail").hidden = false;
+  el("detail-title").textContent = g.name;
+  el("detail-lk").textContent = g.lk;
+
+  // Kennzahlen
+  countUp(el("k-cases"), g.c25);
+  el("k-prev").textContent = fmt(g.c24);
+  el("k-delta").textContent = fmtSigned((g.c25 - g.c24) / g.c24);
+
+  // Kreisdiagramm
+  renderPieLegend(g);
+  animatePie(g);
+
+  // Häufigkeitszahl
+  countUp(el("hz-value"), g.hz25);
+  el("hz-wo").textContent = fmt(g.hz25wo);
+  el("hz-prev").textContent = fmt(g.hz24);
+  el("hz-delta").textContent = fmtSigned((g.hz25 - g.hz24) / g.hz24);
+
+  renderRanking(g);
+
+  el("detail-title").focus({ preventScroll: true });
+  window.scrollTo({ top: 0, behavior: "auto" });
+  postHeight();
+}
+
+// Einordnung: Rang, Balkenliste (10 Zeilen sichtbar, scrollbar) für Saarland oder eigenen Landkreis
+function renderRanking(g) {
+  el("scope-lk").textContent = g.lk;
+  document.querySelectorAll(".scope-btn").forEach(b => {
+    b.setAttribute("aria-pressed", b.dataset.scope === scope ? "true" : "false");
+  });
+  const list = scope === "lk" ? DATA.filter(x => x.lk === g.lk) : DATA;
+  const sorted = [...list].sort((a, b) => b.hz25wo - a.hz25wo);
+  const n = sorted.length;
+  const rank = sorted.findIndex(x => x.name === g.name) + 1;
+  const where = scope === "lk" ? `im ${g.lk}` : "im Saarland";
+  el("rank").innerHTML = `<strong>${g.name}</strong> weist mit einer Häufigkeitszahl von ${fmt(g.hz25wo)} Straftaten je 100.000 Einwohnern ohne ausländerrechtliche Verstöße ${rankPhrase(rank, n, where)}`;
+
+  const max = sorted[0].hz25wo;
+  const bars = el("bars");
+  bars.innerHTML = "";
+  const fills = [];
+  sorted.forEach((x, i) => {
+    const li = document.createElement("li");
+    if (x.name === g.name) li.className = "current";
+    li.innerHTML = `<span class="bl"><span class="rk">${i + 1}.</span><button class="bl-btn" type="button" data-name="${x.name}">${x.name}</button></span>
+      <span class="track"><span class="fill"></span></span>
+      <span class="bv">${fmt(x.hz25wo)}</span>`;
+    bars.appendChild(li);
+    fills.push({ node: li.querySelector(".fill"), w: (x.hz25wo / max * 100).toFixed(1) + "%" });
+  });
+  // aktuelle Gemeinde innerhalb der Liste sichtbar machen (ohne die Seite zu scrollen)
+  const cur = bars.querySelector("li.current");
+  if (cur) bars.scrollTop = cur.offsetTop - (bars.clientHeight - cur.offsetHeight) / 2;
+  // Balken wachsen nacheinander ein
+  fills.forEach((f, i) => {
+    f.node.style.transitionDelay = REDUCED ? "0ms" : (i * 45) + "ms";
+    requestAnimationFrame(() => requestAnimationFrame(() => { f.node.style.width = f.w; }));
+  });
+}
+
+// Kreisdiagramm: Geometrie
+function pieValues(g) {
+  const vals = GROUPS.map(gr => gr.fn(g.cats));
+  const total = vals.reduce((a, b) => a + b, 0);
+  return { vals, total };
+}
+
+// Zeichnet das Diagramm; t = Fortschritt 0..1 (für die Einblendung)
+function buildPie(g, t) {
+  const svg = el("pie");
+  const { vals, total } = pieValues(g);
+  const cx = 100, cy = 100, r = 98;
+  let a = -Math.PI / 2;
+  pieGeom = [];
+  let html = "";
+  GROUPS.forEach((gr, i) => {
+    const v = vals[i];
+    if (!v) { pieGeom[i] = null; return; }
+    const pct = v / total;
+    const span = pct * 2 * Math.PI;
+    pieGeom[i] = a + span / 2;
+    const label = `${gr.label}: ${fmt(v)} Fälle (${fmtPct(pct)})`;
+    const drawSpan = span * t;
+    if (pct >= 0.9999) {
+      html += `<circle class="slice" data-i="${i}" tabindex="0" role="button" aria-label="${label}" cx="${cx}" cy="${cy}" r="${r}" fill="${gr.color}" stroke="#fff" stroke-width="1"><title>${label}</title></circle>`;
+    } else if (drawSpan > 0.0005) {
+      const x1 = cx + r * Math.cos(a), y1 = cy + r * Math.sin(a);
+      const x2 = cx + r * Math.cos(a + drawSpan), y2 = cy + r * Math.sin(a + drawSpan);
+      const large = drawSpan > Math.PI ? 1 : 0;
+      html += `<path class="slice" data-i="${i}" tabindex="0" role="button" aria-label="${label}" d="M${cx},${cy} L${x1.toFixed(2)},${y1.toFixed(2)} A${r},${r} 0 ${large} 1 ${x2.toFixed(2)},${y2.toFixed(2)} Z" fill="${gr.color}" stroke="#fff" stroke-width="1"><title>${label}</title></path>`;
+    }
+    a += span;
+  });
+  svg.innerHTML = `<title>Kreisdiagramm der Straftaten nach Deliktbereich, ${g.name}</title>` + html;
+  applySelection();
+}
+
+// Einblendung: Segmente drehen sich nacheinander auf
+function animatePie(g) {
+  if (REDUCED) { buildPie(g, 1); return; }
+  const start = performance.now(), dur = 950;
+  (function step(now) {
+    const p = Math.min(1, (now - start) / dur);
+    buildPie(g, easeOut(p));
+    if (p < 1) requestAnimationFrame(step);
+  })(start);
+}
+
+// Auswahl anzeigen: Segment herausziehen, übrige abdunkeln
+function applySelection() {
+  if (!current) return;
+  const { vals, total } = pieValues(current);
+  const sel = pieSel;
+  el("pie").querySelectorAll(".slice").forEach(node => {
+    const i = Number(node.dataset.i);
+    const isSel = sel === i;
+    const mid = pieGeom[i] ?? 0;
+    const off = isSel ? 7 : 0;
+    node.style.transform = isSel ? `translate(${(Math.cos(mid) * off).toFixed(2)}px, ${(Math.sin(mid) * off).toFixed(2)}px)` : "";
+    node.style.opacity = sel === null || isSel ? "1" : "0.35";
+    node.setAttribute("aria-pressed", isSel ? "true" : "false");
+  });
+  document.querySelectorAll(".leg-btn").forEach(b => {
+    b.setAttribute("aria-pressed", Number(b.dataset.i) === sel ? "true" : "false");
+  });
+  const readout = el("readout");
+  if (sel === null) {
+    readout.textContent = "Kein Segment ausgewählt.";
+  } else {
+    const v = vals[sel];
+    let text = `<strong>${GROUPS[sel].label.replace(/[¹²³]/g, "")}:</strong> ${fmt(v)} Fälle, ${fmtPct(v / total)} der Straftaten in ${current.name}.`;
+    readout.innerHTML = text;
+  }
+  const fnEl = el("fn");
+  const note = sel !== null ? GROUPS[sel].note : null;
+  fnEl.textContent = note || "";
+  fnEl.hidden = !note;
+}
+
+function togglePie(i) {
+  pieSel = pieSel === i ? null : i;
+  applySelection();
+}
+
+function renderPieLegend(g) {
+  const legend = el("legend");
+  const { vals, total } = pieValues(g);
+  legend.innerHTML = "";
+  GROUPS.forEach((gr, i) => {
+    const v = vals[i];
+    const li = document.createElement("li");
+    li.innerHTML = `<button class="leg-btn" type="button" data-i="${i}" aria-pressed="false">
+      <span class="swatch" style="background:${gr.color}" aria-hidden="true"></span>
+      <span class="leg-label">${gr.label}</span>
+      <span><span class="val">${fmt(v)}</span><span class="pct">${fmtPct(v / total, 0)}</span></span></button>`;
+    legend.appendChild(li);
+  });
+  el("readout").textContent = "Kein Segment ausgewählt.";
+}
+
+// Klick auf Segment oder Legendeneintrag
+el("pie").addEventListener("click", e => {
+  const node = e.target.closest(".slice");
+  if (node) togglePie(Number(node.dataset.i));
+});
+el("pie").addEventListener("keydown", e => {
+  const node = e.target.closest(".slice");
+  if (node && (e.key === "Enter" || e.key === " ")) {
+    e.preventDefault();
+    togglePie(Number(node.dataset.i));
+  }
+});
+el("legend").addEventListener("click", e => {
+  const btn = e.target.closest(".leg-btn");
+  if (btn) togglePie(Number(btn.dataset.i));
+});
+
+function goBack() {
+  el("detail").hidden = true;
+  el("home").hidden = false;
+  suppressOpen = true;
+  searchEl.focus({ preventScroll: true });
+  suppressOpen = false;
+  window.scrollTo({ top: 0, behavior: "auto" });
+  try { window.parent.postMessage({ type: "polizei-atlas:scroll-top" }, "*"); } catch (e) {}
+  postHeight();
+}
+el("back").addEventListener("click", goBack);
+el("bars").addEventListener("click", e => {
+  const btn = e.target.closest(".bl-btn");
+  if (!btn) return;
+  showDetail(btn.dataset.name);
+  window.scrollTo({ top: 0, behavior: "auto" });
+  postHeight();
+});
+el("back-bottom").addEventListener("click", goBack);
+el("detail").querySelector(".scope").addEventListener("click", e => {
+  const b = e.target.closest(".scope-btn");
+  if (!b || !current) return;
+  scope = b.dataset.scope;
+  renderRanking(current);
+});
+
+renderList();
+
+// Höhe an das einbettende Dokument melden (für iframe mit automatischer Höhe)
+function postHeight() {
+  const app = document.getElementById("app");
+  const h = Math.ceil(app.getBoundingClientRect().height + 8);
+  try { window.parent.postMessage({ type: "polizei-atlas:height", height: h }, "*"); } catch (e) {}
+}
+if ("ResizeObserver" in window) new ResizeObserver(postHeight).observe(document.body);
+window.addEventListener("load", postHeight);
+window.addEventListener("resize", postHeight);
+postHeight();
+</script>
+</body>
+</html>
